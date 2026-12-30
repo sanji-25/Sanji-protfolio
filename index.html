@@ -4818,6 +4818,7 @@ body a:focus-visible,body button:focus-visible { outline:3px solid var(--accent)
 
       function buildFloor(isInitial) {
         const rect = pool.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
         poolW = Math.max(240, rect.width);
         poolH = Math.max(360, rect.height);
 
@@ -4954,7 +4955,7 @@ body a:focus-visible,body button:focus-visible { outline:3px solid var(--accent)
           const margin = 16;
           const targetX = Math.max(b.r + margin, Math.min(poolW - b.r - margin, b.ix * poolW));
           const targetY = Math.max(b.r + margin, Math.min(poolH - b.r - margin, b.iy * poolH));
-          if (isInitial) {
+          if (isInitial || reducedMotion) {
             if (reducedMotion) {
               b.x = targetX;
               b.y = targetY;
@@ -5002,8 +5003,17 @@ body a:focus-visible,body button:focus-visible { outline:3px solid var(--accent)
       }
 
       buildFloor(true);
-      rebuildPoolOnTheme = () => buildFloor(false);
-      window.addEventListener('resize', () => buildFloor(false));
+      // Reduced motion draws only once. Resizing the canvas clears that frame.
+      let pendingRedraw = 0;
+      rebuildPoolOnTheme = () => {
+        cancelAnimationFrame(pendingRedraw);
+        pendingRedraw = requestAnimationFrame(() => {
+          if (!pool.clientWidth || !pool.clientHeight) return;
+          buildFloor(false);
+          if (reducedMotion) stepAndRender();
+        });
+      };
+      window.addEventListener('resize', rebuildPoolOnTheme);
 
       // Drag & fling individual floating objects
       let activeBody = null;
@@ -5104,6 +5114,10 @@ body a:focus-visible,body button:focus-visible { outline:3px solid var(--accent)
 
       let frame = 0;
       function stepAndRender() {
+        if (document.body.dataset.view !== 'pool') {
+          if (!reducedMotion) requestAnimationFrame(stepAndRender);
+          return;
+        }
         frame++;
 
         // 1. 2D Shallow-Water Wave PDE
