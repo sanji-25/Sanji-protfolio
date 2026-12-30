@@ -2924,7 +2924,58 @@
       .films-marquee-track { animation: none !important; }
       .films-recessed-frame { overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
     }
-  </style>
+  
+html[data-theme="dark"] {
+  --bg:#091217; --bg-grid:#cdefff05; --surface:#121f26;
+  --surface-elevated:#192a33; --surface-recessed:#0b171e;
+  --text-muted:#9bb0ba; --text-secondary:#becdd4; --accent:#75e6eb;
+}
+html[data-theme="light"] { --bg:#f2f8f8; --text-muted:#516573; --accent:#00697a; }
+body[data-view="pool"] .page-shell { max-width:1240px; }
+body[data-view="pool"] .hero-portrait-grid {
+  display:grid; grid-template-columns:repeat(12,minmax(0,1fr)) !important;
+  gap:24px; padding:16px 8px 40px;
+  background:radial-gradient(ellipse at 75% 45%,#34bfd412,transparent 60%);
+}
+.pool-intro { grid-column:span 5; min-width:0; padding-right:8px; }
+.pool-intro .place { font:600 .8125rem/1.45 'JetBrains Mono',monospace; color:var(--accent); }
+.pool-intro h1 { font-size:clamp(3.5rem,6.5vw,5.75rem); line-height:1.01; letter-spacing:-.066em; margin:24px 0; }
+.pool-intro h1 span { display:inline-block; }
+.pool-intro h1 b { color:var(--accent); }
+.pool-intro p:not(.place) { max-width:34ch; color:var(--text-secondary); font-size:1.125rem; line-height:1.65; text-wrap:pretty; }
+.pool-intro nav { display:flex; flex-wrap:wrap; gap:12px; margin-top:32px; }
+.pool-intro a {
+  display:inline-flex; align-items:center; justify-content:center; padding:0 20px; min-height:48px;
+  border-radius:14px; font-size:.9375rem; font-weight:600; color:var(--text-primary);
+  background:var(--surface); border:1px solid var(--surface-border); text-decoration:none;
+}
+.pool-intro a:first-child { background:var(--accent); color:var(--bg); }
+body[data-view="pool"] .hero-frame { grid-column:span 7; min-width:0; }
+body[data-view="pool"] .hero-pool { min-height:clamp(34rem,71svh,43rem); }
+.top-header .header-inner { max-width:1240px; }
+.card { border:1px solid var(--surface-border); }
+.case-title { letter-spacing:-.045em; }
+body a:focus-visible,body button:focus-visible { outline:3px solid var(--accent); outline-offset:4px; }
+@media(max-width:900px) {
+  body[data-view="pool"] .hero-portrait-grid { display:flex; flex-direction:column; gap:32px; padding:16px 0; }
+  .pool-intro { width:100%; max-width:44rem; padding:0; }
+  .pool-intro h1 { font-size:clamp(2.125rem,8.4vw,4.25rem); margin:16px 0; }
+  .pool-intro p:not(.place) { font-size:1rem; max-width:44ch; }
+  .pool-intro nav { margin-top:20px; gap:8px; }
+  .pool-intro a { min-height:44px; padding-inline:14px; font-size:.875rem; }
+  body[data-view="pool"] .hero-pool { min-height:clamp(31rem,68svh,40rem); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes intro-up { from { opacity:0; translate:0 10px; } }
+  .pool-intro h1 span,.pool-intro p,.pool-intro nav { animation:intro-up .45s ease-out backwards; }
+  .pool-intro h1 span + span { animation-delay:75ms; }
+  .pool-intro p:last-of-type { animation-delay:130ms; }
+  .pool-intro nav { animation-delay:175ms; }
+  .pool-intro a { transition:translate .18s,box-shadow .18s; }
+  .pool-intro a:hover { translate:0 -2px; box-shadow:0 8px 22px var(--accent-soft); }
+  .pool-intro a:active { translate:0 0; }
+}
+</style>
 </head>
 <body data-view="pool">
   <!-- HEADER: Geometric Logo top-left, Dark/Light Pill top-right -->
@@ -2952,15 +3003,21 @@
   <main id="top" class="page-shell">
     <!-- 1 & 2. HERO POOL + PORTRAIT (Stacked mobile/tablet, side-by-side desktop >= 1200px) -->
     <div class="hero-portrait-grid">
+      <div class="pool-intro">
+        <p class="place">Chennai, India</p>
+        <h1><span>Sanjay</span> <span>Kumar K<b>.</b></span></h1>
+        <p>I study AI and data science. I build tools for tracking air quality, understanding audiences and finding education opportunities.</p>
+        <nav aria-label="Portfolio shortcuts">
+          <a href="#case-study">View projects ↗</a>
+          <a href="#contact">Contact me</a>
+        </nav>
+      </div>
       <section class="hero-frame" aria-label="Interactive Swimming Pool Hero">
         <div id="heroPool" class="hero-pool">
           <canvas id="poolGlCanvas" class="pool-gl-canvas" aria-hidden="true"></canvas>
           <div class="pool-walls-rim" aria-hidden="true"></div>
 
-          <div class="pool-sr-only">
-            <h1>Hi, I'm Sanjay Kumar K.</h1>
-            <p>AI &amp; Data Science student who builds applied AI/ML projects</p>
-          </div>
+          
 
           <div id="poolFloatLayer" class="pool-float-layer">
             <a href="#about" class="pool-float-item" data-ix="0.21" data-iy="0.17" data-sx="-0.08" data-sy="-0.12" draggable="false">
@@ -4880,12 +4937,12 @@
         fctx.textBaseline = 'middle';
         fctx.fillStyle = 'rgba(8, 42, 68, 0.78)';
         fctx.font = '800 22px Inter, sans-serif';
-        fctx.fillText("Hi, I'm Sanjay Kumar K.", SIM_W * 0.5, SIM_H * 0.42);
+        fctx.fillText("Explore the pool", SIM_W * 0.5, SIM_H * 0.42);
 
         fctx.fillStyle = 'rgba(9, 48, 76, 0.72)';
         fctx.font = '500 13.5px Inter, sans-serif';
-        fctx.fillText('AI & Data Science student who', SIM_W * 0.5, SIM_H * 0.495);
-        fctx.fillText('builds applied AI/ML projects', SIM_W * 0.5, SIM_H * 0.542);
+        fctx.fillText('Choose a floating icon', SIM_W * 0.5, SIM_H * 0.495);
+        fctx.fillText('to open a section.', SIM_W * 0.5, SIM_H * 0.542);
 
         bgData = fctx.getImageData(0, 0, SIM_W, SIM_H).data;
         outImg = ctx.createImageData(SIM_W, SIM_H);
